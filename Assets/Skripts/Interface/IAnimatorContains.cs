@@ -1,5 +1,6 @@
 public interface IAnimatorContains
 {
     void SetRunSpeed(float speed);
-    void SetPunch(float value);
+    void PlayPunch();
+    void StopPunch();
 }

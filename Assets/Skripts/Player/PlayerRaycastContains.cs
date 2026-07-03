@@ -24,10 +24,10 @@ using UnityEngine;
                 _groundLayerMask);
             return hit.collider != null;
         }
-        public bool IsEnemyHit(out RaycastHit2D hit)
+        public bool IsEnemyHit(Vector2 direction,out RaycastHit2D hit)
         {
             hit = Physics2D.Raycast(_raycastStart.position,
-                Vector2.right,
+                direction,
                 _rayDistanceRight,
                 _enemyLayerMask);
             return hit.collider != null && hit.collider.CompareTag("Enemy");

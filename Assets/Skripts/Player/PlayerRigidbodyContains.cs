@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerRigidbodyContains : IPhysicsConteins
+public class PlayerRigidbodyContains 
 {
     public Rigidbody2D Rigidbody { get; }
 

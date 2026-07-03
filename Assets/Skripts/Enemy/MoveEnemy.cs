@@ -7,11 +7,11 @@ public class MoveEnemy : MonoBehaviour
     public Transform[] positions;
     private int _randomPos;
     private float _waitTime;
-    private float _StartwaitTime;
+    private float _startWaitTime;
 
     void Start()
     {
-        _waitTime = _StartwaitTime;
+        _waitTime = _startWaitTime;
         _randomPos = Random.Range(0, positions.Length);
     }
 
@@ -22,7 +22,7 @@ public class MoveEnemy : MonoBehaviour
         {
             if (_waitTime <= 0)
             {
-                _waitTime = _StartwaitTime;
+                _waitTime = _startWaitTime;
                 _randomPos = Random.Range(0, positions.Length);
             }
             else

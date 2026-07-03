@@ -17,7 +17,6 @@ public class PlayerMoveController : MonoBehaviour
     private IInputContains _input;
     private IRaycastContains _raycast;
     private IAnimatorContains _animator;
-    private IPhysicsConteins _physics;
     private Rigidbody2D _rb;
     private Vector2 _raycastStart;
     private SpriteRenderer _renderer;
@@ -30,36 +29,14 @@ public class PlayerMoveController : MonoBehaviour
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
-        if (_rb == null)
-        {
-            Debug.LogError("Rigidbody2D required on " + gameObject.name);
-            enabled = false;
-            return;
-        }
-
         _spriteRenderer = GetComponent<SpriteRenderer>();
-        if (_spriteRenderer == null)
-        {
-            Debug.LogError("SpriteRenderer required on " + gameObject.name);
-            enabled = false;
-            return;
-        }
-
         _anima = GetComponent<Animator>();
-        if (_anima == null)
-        {
-            Debug.LogError("Animator required on " + gameObject.name);
-            enabled = false;
-            return;
-        }
-
         _renderer = _spriteRenderer;
     }
 
     private void Start()
     {
         _input = new PlayerInputContains();
-        _physics = new PlayerRigidbodyContains(_rb);
         _animator = new PlayerAnimatorContains(_anima);
         _raycast = new PlayerRaycastContains(_transformRaycast, _rayDistance, _rayDistanceRight, _groundLayerMask, _enamyLayerMask);
     }
@@ -87,7 +64,7 @@ public class PlayerMoveController : MonoBehaviour
     {
         if (_input.GetPunchInput() && !isPunching)
         {
-            _animator.SetPunch(1f);
+            _animator.PlayPunch();
             isPunching = true;
             _punchTime = 0f;
             _damageDealtThisPunch = false;
@@ -104,7 +81,7 @@ public class PlayerMoveController : MonoBehaviour
 
             if (_punchTime >= 0.2f)
             {
-                _animator.SetPunch(0f);
+                _animator.StopPunch();
                 isPunching = false;
                 _punchTime = 0f;
             }
@@ -113,15 +90,14 @@ public class PlayerMoveController : MonoBehaviour
 
     private void CheckPunckHit()
     {
-        if (isPunching && _punchTime >= 0.02f)
+        Vector2 punchDirection = _renderer.flipX ? Vector2.left : Vector2.right;
+
+        if (_raycast.IsEnemyHit(punchDirection,out RaycastHit2D hit))
         {
-            if (_raycast.IsEnemyHit(out RaycastHit2D hit))
+            Debug.Log("Hit: " + hit.collider.name);
+            if (hit.collider.TryGetComponent(out EnemyHeals enemyHealth))
             {
-                EnemyHeals enemyHealth = hit.collider.GetComponent<EnemyHeals>();
-                if (enemyHealth != null)
-                {
-                    enemyHealth.ReceiveHit();
-                }
+                enemyHealth.ReceiveHit();
             }
         }
     }
@@ -129,7 +105,7 @@ public class PlayerMoveController : MonoBehaviour
     private void ApplyMovement()
     {
         Vector2 inputDir = _input.GetMovementInput();
-        _physics.Rigidbody.linearVelocity = new Vector2(inputDir.x * _moveSpeed, inputDir.y);
+        _rb.linearVelocity = new Vector2(inputDir.x * _moveSpeed, inputDir.y);
     }
 
     private void FlipedPayer()
@@ -159,7 +135,6 @@ public class PlayerMoveController : MonoBehaviour
         Vector2 rayEnd = _raycastStart + punchDirection * _rayDistanceRight;
 
         Gizmos.DrawLine(_raycastStart, rayEnd);
-        //Gizmos.DrawLine(_raycastStart, _raycastStart + Vector2.down * _rayDistance);
     }
 
     //private bool IsGrounded()

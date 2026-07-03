@@ -47,5 +47,8 @@ TagManager:
   - name: Player
     uniqueID: 3351311431
     locked: 0
+  - name: Enamy
+    uniqueID: 554316707
+    locked: 0
   m_RenderingLayers:
   - Default
